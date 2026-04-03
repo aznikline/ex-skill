@@ -39,6 +39,12 @@ user-invocable: true
 
 ---
 
+## Relationship Memory
+
+{memory_content}
+
+---
+
 ## Persona
 
 {persona_content}
@@ -116,6 +122,7 @@ def create_ex_skill(
     base_dir: Path,
     slug: str,
     meta: dict,
+    memory_content: str,
     persona_content: str,
 ) -> Path:
     """创建新的前任 Skill 目录结构"""
@@ -127,6 +134,8 @@ def create_ex_skill(
     (skill_dir / "versions").mkdir(exist_ok=True)
     (skill_dir / "knowledge" / "chats").mkdir(parents=True, exist_ok=True)
     (skill_dir / "knowledge" / "photos").mkdir(parents=True, exist_ok=True)
+    (skill_dir / "knowledge" / "social").mkdir(parents=True, exist_ok=True)
+    (skill_dir / "memory.md").write_text(memory_content, encoding="utf-8")
 
     # 写入 persona.md
     (skill_dir / "persona.md").write_text(persona_content, encoding="utf-8")
@@ -139,6 +148,7 @@ def create_ex_skill(
         slug=slug,
         name=name,
         identity=identity,
+        memory_content=memory_content,
         persona_content=persona_content,
     )
     (skill_dir / "SKILL.md").write_text(skill_md, encoding="utf-8")
@@ -162,6 +172,7 @@ def create_ex_skill(
 
 def update_ex_skill(
     skill_dir: Path,
+    memory_patch: Optional[str] = None,
     persona_patch: Optional[str] = None,
     correction: Optional[dict] = None,
     new_message_count: int = 0,
@@ -181,10 +192,15 @@ def update_ex_skill(
     # 存档当前版本
     version_dir = skill_dir / "versions" / current_version
     version_dir.mkdir(parents=True, exist_ok=True)
-    for fname in ("SKILL.md", "persona.md"):
+    for fname in ("SKILL.md", "persona.md", "memory.md"):
         src = skill_dir / fname
         if src.exists():
             shutil.copy2(src, version_dir / fname)
+
+    if memory_patch:
+        current_memory = (skill_dir / "memory.md").read_text(encoding="utf-8")
+        new_memory = current_memory + "\n\n" + memory_patch
+        (skill_dir / "memory.md").write_text(new_memory, encoding="utf-8")
 
     # 应用 persona patch 或 correction
     if persona_patch or correction:
@@ -221,6 +237,7 @@ def update_ex_skill(
         meta["message_count"] = meta.get("message_count", 0) + new_message_count
 
     # 重新生成 SKILL.md
+    memory_content = (skill_dir / "memory.md").read_text(encoding="utf-8")
     persona_content = (skill_dir / "persona.md").read_text(encoding="utf-8")
     name = meta.get("name", skill_dir.name)
     identity = build_identity_string(meta)
@@ -229,6 +246,7 @@ def update_ex_skill(
         slug=skill_dir.name,
         name=name,
         identity=identity,
+        memory_content=memory_content,
         persona_content=persona_content,
     )
     (skill_dir / "SKILL.md").write_text(skill_md, encoding="utf-8")
@@ -279,7 +297,9 @@ def main() -> None:
     parser.add_argument("--slug", help="前任 slug（用于目录名）")
     parser.add_argument("--name", help="前任称呼")
     parser.add_argument("--meta", help="meta.json 文件路径")
+    parser.add_argument("--memory", help="memory.md 内容文件路径")
     parser.add_argument("--persona", help="persona.md 内容文件路径")
+    parser.add_argument("--memory-patch", help="memory.md 增量更新内容文件路径")
     parser.add_argument("--persona-patch", help="persona.md 增量更新内容文件路径")
     parser.add_argument(
         "--base-dir",
@@ -315,11 +335,15 @@ def main() -> None:
 
         slug = args.slug or slugify(meta.get("name", "ex"))
 
+        memory_content = ""
+        if args.memory:
+            memory_content = Path(args.memory).read_text(encoding="utf-8")
+
         persona_content = ""
         if args.persona:
             persona_content = Path(args.persona).read_text(encoding="utf-8")
 
-        skill_dir = create_ex_skill(base_dir, slug, meta, persona_content)
+        skill_dir = create_ex_skill(base_dir, slug, meta, memory_content, persona_content)
         print(f"✅ Skill 已创建：{skill_dir}")
         print(f"   触发词：/{slug}")
 
@@ -333,8 +357,9 @@ def main() -> None:
             print(f"错误：找不到 Skill 目录 {skill_dir}", file=sys.stderr)
             sys.exit(1)
 
+        memory_patch = Path(args.memory_patch).read_text(encoding="utf-8") if args.memory_patch else None
         persona_patch = Path(args.persona_patch).read_text(encoding="utf-8") if args.persona_patch else None
-        new_version = update_ex_skill(skill_dir, persona_patch)
+        new_version = update_ex_skill(skill_dir, memory_patch, persona_patch)
         print(f"✅ Skill 已更新到 {new_version}：{skill_dir}")
 
 

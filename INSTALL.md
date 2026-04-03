@@ -40,6 +40,9 @@ python3 -m unittest discover -s tests -v
 - `tools/skill_writer.py` 创建 / 更新 / 列表
 - `tools/version_manager.py` 版本回滚
 - `tools/wechat_parser.py --txt` 文本导入
+- `tools/qq_parser.py` QQ 文本导入
+- `tools/social_parser.py` 社交截图目录扫描
+- `tools/photo_analyzer.py` 照片时间线分析
 
 ## 4. 快速 smoke test
 
@@ -48,11 +51,15 @@ tmpdir="$(mktemp -d)"
 cat > "$tmpdir/meta.json" <<'EOF'
 {"name":"Alice","profile":{"gender":"女","rel_stage":"分手"}}
 EOF
+cat > "$tmpdir/memory.md" <<'EOF'
+## 时间线
+- 2024-01-01 认识
+EOF
 cat > "$tmpdir/persona.md" <<'EOF'
 ## Layer 0
 - 嘴硬心软
 EOF
-python3 tools/skill_writer.py --action create --meta "$tmpdir/meta.json" --persona "$tmpdir/persona.md" --base-dir "$tmpdir/exes"
+python3 tools/skill_writer.py --action create --meta "$tmpdir/meta.json" --memory "$tmpdir/memory.md" --persona "$tmpdir/persona.md" --base-dir "$tmpdir/exes"
 python3 tools/skill_writer.py --action list --base-dir "$tmpdir/exes"
 ```
 
@@ -81,6 +88,14 @@ python3 tools/wechat_parser.py --imessage --db ~/Library/Messages/chat.db --targ
 ```
 
 ## 6. 常见问题
+
+### `No module named PIL`
+
+说明照片 EXIF 依赖未安装完整，重新执行：
+
+```bash
+pip install -r requirements.txt
+```
 
 ### `create` 提示需要 `--slug` 或 `--name`
 

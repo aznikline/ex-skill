@@ -10,6 +10,12 @@ user-invocable: true
 
 ---
 
+## Relationship Memory
+
+{{include memory.md}}
+
+---
+
 ## Persona
 
 {{include persona.md}}

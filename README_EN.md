@@ -20,7 +20,7 @@ You just want to talk to them one more time — even if it's only a simulation?<
 
 <br>
 
-Feed in your chat history (WeChat, iMessage) plus your own descriptions<br>
+Feed in chat history, QQ exports, social screenshots, photos, plus your own descriptions<br>
 Generate a **digital persona Skill that truly feels like them**<br>
 Talks in their tone, shows care in their way, knows when they'd go silent
 
@@ -38,6 +38,9 @@ Talks in their tone, shows care in their way, knows when they'd go silent
 |--------|:--------:|-------|
 | WeChat (fully automatic) | ✅ SQLite | Windows / macOS. Just keep WeChat desktop logged in + provide their name. Auto-decrypt, auto-extract. |
 | iMessage (fully automatic) | ✅ SQLite | macOS users. Provide phone number or Apple ID. Auto-read. |
+| QQ export | ✅ txt / mht | Useful for older relationship history |
+| Social screenshots / exports | ✅ | Moments, Weibo, Xiaohongshu, notes, etc. |
+| Photos | ✅ JPEG / PNG / HEIC | Extract EXIF timeline and places |
 | Screenshots | ✅ | Manual upload |
 | Paste text directly | ✅ | Manual input |
 
@@ -92,7 +95,7 @@ In OpenClaw or Claude Code, type:
 /create-ex
 ```
 
-Follow the prompts to enter their name, basic info (gender, age, zodiac), personality tags (MBTI, attachment style), then import chat history. All fields are optional — even a description alone can generate a persona.
+Follow the prompts to enter their name, basic info (gender, age, zodiac), personality tags (MBTI, attachment style), then import chat history, QQ exports, social screenshots, or photos. All fields are optional.
 
 Once created, use `/{slug}` to talk to them.
 
@@ -213,7 +216,7 @@ Runtime logic: `Receive message → Check core rules → Retrieve relationship m
 
 ### Evolution
 
-- **Add more messages** → Auto-analyze incremental data → Merge into Persona without overwriting existing conclusions
+- **Add more messages** → Auto-analyze incremental data → Merge into both Relationship Memory and Persona
 - **Conversational correction** → Say "they wouldn't do that" → Writes to Correction layer, takes effect immediately
 - **Version control** → Auto-archives on every update, rollback to any previous version
 - **Multi-ex support** → No limit on how many. Each stored independently, no cross-contamination.
@@ -229,12 +232,17 @@ create-ex/
 ├── SKILL.md              # Skill entry point (official frontmatter)
 ├── prompts/              # Prompt templates
 │   ├── intake.md         #   Conversational info gathering (with astrology/MBTI/attachment tables)
+│   ├── memory_analyzer.md #  Relationship memory extraction
 │   ├── chat_analyzer.md  #   Chat history analysis
+│   ├── memory_builder.md #   memory.md template
 │   ├── persona_analyzer.md #  Comprehensive analysis, outputs structured persona data
 │   ├── persona_builder.md #   persona.md 6-layer template
 │   ├── merger.md         #   Incremental merge logic
 │   └── correction_handler.md # Conversational correction handler
 ├── tools/                # Python tools
+│   ├── qq_parser.py          # QQ export extraction
+│   ├── social_parser.py      # Social screenshot/text scan
+│   ├── photo_analyzer.py     # Photo EXIF timeline analysis
 │   ├── wechat_decryptor.py   # WeChat desktop database decryption
 │   ├── wechat_parser.py      # WeChat / iMessage chat extraction
 │   ├── skill_writer.py       # Skill file management
@@ -253,6 +261,7 @@ create-ex/
 - Prioritize importing: **Arguments/conflicts** > **Daily chat** > **Sweet moments** (conflicts reveal the most authentic personality)
 - WeChat auto-extraction: Windows / macOS, just keep desktop WeChat logged in and provide their name
 - iMessage auto-extraction: macOS, provide phone number or Apple ID
+- QQ, social screenshots, and photo imports work well as supporting context when chat logs are incomplete
 - LGBT+ friendly — gender field supports all gender identities and pronouns
 - Create as many exes as you want, no limit
 - Still a demo — if you find bugs, please open an issue!

@@ -20,7 +20,7 @@
 
 <br>
 
-提供前任的聊天记录（微信、iMessage）加上你的主观描述<br>
+提供前任的聊天记录、QQ 导出、社交截图、照片，加上你的主观描述<br>
 生成一个**真正像 TA 的数字人格 Skill**<br>
 用 TA 的语气说话，用 TA 的方式表达在乎，知道 TA 什么时候会沉默
 
@@ -40,6 +40,9 @@
 |------|:-------:|------|
 | 微信（全自动） | ✅ SQLite | Windows / macOS，只需微信桌面端登录 + 提供 TA 的微信名，全自动解密提取 |
 | iMessage（全自动） | ✅ SQLite | macOS 用户，提供手机号或 Apple ID 即可，全自动读取 |
+| QQ 导出 | ✅ txt / mht | 适合学生时代或早期恋爱记录 |
+| 社交媒体截图 / 导出 | ✅ | 朋友圈、微博、小红书、备忘录等 |
+| 照片 | ✅ JPEG / PNG / HEIC | 提取 EXIF 时间线与地点 |
 | 图片 / 截图 | ✅ | 手动上传 |
 | 直接粘贴文字 | ✅ | 手动输入 |
 
@@ -94,7 +97,7 @@ python3 -m unittest discover -s tests -v
 /create-ex
 ```
 
-按提示输入前任称呼、基本信息（性别、年龄、星座）、性格标签（MBTI、依恋风格），然后导入聊天记录。所有字段均可跳过，仅凭描述也能生成。
+按提示输入前任称呼、基本信息（性别、年龄、星座）、性格标签（MBTI、依恋风格），然后导入聊天记录、QQ 导出、社交截图或照片。所有字段均可跳过，仅凭描述也能生成。
 
 完成后用 `/{slug}` 和 TA 对话。
 
@@ -214,7 +217,7 @@ python3 -m unittest discover -s tests -v
 
 ### 进化机制
 
-- **追加记录** → 自动分析增量 → merge 进 Persona，不覆盖已有结论
+- **追加记录** → 自动分析增量 → 同时 merge 进 Relationship Memory 和 Persona
 - **对话纠正** → 说「TA 不会这样」→ 写入 Correction 层，立即生效
 - **版本管理** → 每次更新自动存档，支持回滚到任意历史版本
 - **多前任支持** → 无数量上限，每个独立存储，互不干扰
@@ -230,12 +233,17 @@ create-ex/
 ├── SKILL.md              # skill 入口（官方 frontmatter）
 ├── prompts/              # Prompt 模板
 │   ├── intake.md         #   对话式信息录入（含星盘/MBTI/依恋解读表）
+│   ├── memory_analyzer.md #  关系记忆提取
 │   ├── chat_analyzer.md  #   聊天记录分析
+│   ├── memory_builder.md #   memory.md 模板
 │   ├── persona_analyzer.md #  综合分析，输出结构化人格数据
 │   ├── persona_builder.md #   persona.md 六层结构模板
 │   ├── merger.md         #   增量 merge 逻辑
 │   └── correction_handler.md # 对话纠正处理
 ├── tools/                # Python 工具
+│   ├── qq_parser.py          # QQ 导出记录提取
+│   ├── social_parser.py      # 社交媒体截图/文本扫描
+│   ├── photo_analyzer.py     # 照片 EXIF 时间线分析
 │   ├── wechat_decryptor.py   # 微信 PC 端数据库解密
 │   ├── wechat_parser.py      # 微信 / iMessage 聊天记录提取
 │   ├── skill_writer.py       # Skill 文件管理
@@ -254,6 +262,7 @@ create-ex/
 - 建议优先导入：**吵架/冲突记录** > **日常闲聊** > **甜蜜时期**（冲突最能暴露真实性格）
 - 微信全自动采集：Windows / macOS，桌面端微信保持登录，提供微信名即可
 - iMessage 全自动采集：macOS，提供手机号或 Apple ID 即可
+- QQ、社交截图、照片导入适合作为微信聊天不足时的补强材料
 - 支持 LGBT+，性别字段支持所有性别认同与代词
 - 可以建任意多个前任，没有数量限制
 - 目前还是一个 demo 版本，如果有 bug 请多多提 issue！

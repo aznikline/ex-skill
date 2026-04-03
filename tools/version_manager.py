@@ -55,13 +55,13 @@ def rollback(skill_dir: Path, target_version: str) -> bool:
         current_version = meta.get("version", "v?")
         backup_dir = skill_dir / "versions" / f"{current_version}_before_rollback"
         backup_dir.mkdir(parents=True, exist_ok=True)
-        for fname in ("SKILL.md", "persona.md"):
+        for fname in ("SKILL.md", "persona.md", "memory.md"):
             src = skill_dir / fname
             if src.exists():
                 shutil.copy2(src, backup_dir / fname)
 
     restored_files = []
-    for fname in ("SKILL.md", "persona.md"):
+    for fname in ("SKILL.md", "persona.md", "memory.md"):
         src = version_dir / fname
         if src.exists():
             shutil.copy2(src, skill_dir / fname)

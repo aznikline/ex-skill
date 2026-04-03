@@ -37,6 +37,7 @@ class CliToolTests(unittest.TestCase):
             tmpdir = Path(tmp)
             meta_path = tmpdir / "meta.json"
             persona_path = tmpdir / "persona.md"
+            memory_path = tmpdir / "memory.md"
             base_dir = tmpdir / "exes"
 
             meta_path.write_text(
@@ -53,6 +54,7 @@ class CliToolTests(unittest.TestCase):
                 encoding="utf-8",
             )
             persona_path.write_text("## Layer 0\n- 嘴硬心软\n", encoding="utf-8")
+            memory_path.write_text("## 时间线\n- 2024-01-01 认识\n", encoding="utf-8")
 
             result = self.run_cli(
                 "tools/skill_writer.py",
@@ -60,6 +62,8 @@ class CliToolTests(unittest.TestCase):
                 "create",
                 "--meta",
                 str(meta_path),
+                "--memory",
+                str(memory_path),
                 "--persona",
                 str(persona_path),
                 "--base-dir",
@@ -69,16 +73,23 @@ class CliToolTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("触发词：/alice", result.stdout)
             self.assertTrue((base_dir / "alice" / "SKILL.md").exists())
+            self.assertTrue((base_dir / "alice" / "memory.md").exists())
+            skill_content = (base_dir / "alice" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("## Relationship Memory", skill_content)
 
     def test_update_and_rollback_workflow(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmpdir = Path(tmp)
             base_dir = tmpdir / "exes"
             persona_path = tmpdir / "persona.md"
+            memory_path = tmpdir / "memory.md"
             patch_path = tmpdir / "patch.md"
+            memory_patch_path = tmpdir / "memory_patch.md"
 
             persona_path.write_text("## Layer 0\n- 外冷内热\n", encoding="utf-8")
+            memory_path.write_text("## 时间线\n- 初次见面是在学校\n", encoding="utf-8")
             patch_path.write_text("## Layer 2\n- 常说晚点回\n", encoding="utf-8")
+            memory_patch_path.write_text("## 共同记忆\n- 一起淋过雨\n", encoding="utf-8")
 
             create = self.run_cli(
                 "tools/skill_writer.py",
@@ -86,6 +97,8 @@ class CliToolTests(unittest.TestCase):
                 "create",
                 "--name",
                 "alice",
+                "--memory",
+                str(memory_path),
                 "--persona",
                 str(persona_path),
                 "--base-dir",
@@ -101,6 +114,8 @@ class CliToolTests(unittest.TestCase):
                 "alice",
                 "--persona-patch",
                 str(patch_path),
+                "--memory-patch",
+                str(memory_patch_path),
                 "--base-dir",
                 str(base_dir),
             )
@@ -132,7 +147,9 @@ class CliToolTests(unittest.TestCase):
             self.assertEqual(rollback.returncode, 0, rollback.stderr)
 
             persona_content = (base_dir / "alice" / "persona.md").read_text(encoding="utf-8")
+            memory_content = (base_dir / "alice" / "memory.md").read_text(encoding="utf-8")
             self.assertNotIn("常说晚点回", persona_content)
+            self.assertNotIn("一起淋过雨", memory_content)
 
     def test_parse_text_export_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
