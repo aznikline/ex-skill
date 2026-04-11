@@ -8,6 +8,7 @@
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://python.org)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-Skill-blueviolet)](https://claude.ai/code)
 [![AgentSkills](https://img.shields.io/badge/AgentSkills-Standard-green)](https://agentskills.io)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/aRjmJBdK)
 
 <br>
 
@@ -27,6 +28,18 @@ Talks in their tone, shows care in their way, knows when they'd go silent
 [Data Sources](#data-sources) · [Install](#install) · [Usage](#usage) · [Examples](#examples) · [Install Guide](INSTALL.md) · [**中文**](README.md)
 
 </div>
+
+---
+
+> 🆕 **2025.04.07 Update** — The community's enthusiasm for dot-skill remixes has been incredible. A community gallery is now live, and PRs are welcome.
+>
+> You can share any skill or meta-skill there and point traffic directly to your own GitHub repo.
+>
+> 👉 **[titanwings.github.io/colleague-skill-site](https://titanwings.github.io/colleague-skill-site/)**
+>
+> Now listed: 户晨风.skill · 峰哥亡命天涯.skill · 罗翔.skill and more
+>
+> ⏳ PRs are manually reviewed for now, so it may take a bit longer.
 
 ---
 
